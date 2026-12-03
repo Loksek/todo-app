@@ -18,13 +18,12 @@ if not DATABASE_URL:
 
 SESSION_COOKIE = "session"
 SESSION_TTL = 60 * 60 * 24 * 30          # 30 дней
-COOKIE_SECURE = os.environ.get("COOKIE_SECURE", "1") == "1" # На Render всегда HTTPS
+COOKIE_SECURE = os.environ.get("COOKIE_SECURE", "1") == "1"
 
 app = FastAPI(title="Задачник")
 
 @contextmanager
 def get_db():
-    # statement_cache_size=0 отключает кэш подготовленных выражений для совместимости с пулером
     conn = psycopg2.connect(DATABASE_URL, cursor_factory=RealDictCursor, options="-c statement_cache_size=0")
     try:
         yield conn
@@ -34,6 +33,7 @@ def get_db():
 def init_db():
     with get_db() as conn:
         with conn.cursor() as cur:
+            # Создаем таблицы, если их нет
             cur.execute("""
             CREATE TABLE IF NOT EXISTS users (
                 id SERIAL PRIMARY KEY,
@@ -53,15 +53,15 @@ def init_db():
                 priority INTEGER NOT NULL CHECK(priority BETWEEN 1 AND 6),
                 created_at TEXT NOT NULL
             );
-            CREATE TABLE IF NOT EXISTS notes (
-                id SERIAL PRIMARY KEY,
-                user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-                title TEXT NOT NULL,
-                body TEXT NOT NULL,
-                created_at TEXT NOT NULL
-            );
+            """)
+            
+            # Безопасно добавляем новые колонки, если их еще нет
+            cur.execute("ALTER TABLE tasks ADD COLUMN IF NOT EXISTS description TEXT DEFAULT '';")
+            cur.execute("ALTER TABLE tasks ADD COLUMN IF NOT EXISTS deadline TEXT DEFAULT '';")
+            cur.execute("ALTER TABLE tasks ADD COLUMN IF NOT EXISTS reminder_at TEXT DEFAULT '';")
+            
+            cur.execute("""
             CREATE INDEX IF NOT EXISTS idx_tasks_user ON tasks(user_id, priority, created_at);
-            CREATE INDEX IF NOT EXISTS idx_notes_user ON notes(user_id, created_at);
             """)
             conn.commit()
 
@@ -115,9 +115,7 @@ def require_user(request: Request) -> int:
         raise HTTPException(status_code=401, detail="Не авторизован")
     with get_db() as conn:
         with conn.cursor() as cur:
-            cur.execute(
-                "SELECT user_id, expires_at FROM sessions WHERE token=%s", (token,)
-            )
+            cur.execute("SELECT user_id, expires_at FROM sessions WHERE token=%s", (token,))
             row = cur.fetchone()
             if not row:
                 raise HTTPException(status_code=401, detail="Не авторизован")
@@ -131,12 +129,13 @@ def require_user(request: Request) -> int:
 class AuthIn(BaseModel):
     username: str
     password: str
+
 class TaskIn(BaseModel):
     text: str
     priority: int
-class NoteIn(BaseModel):
-    title: str
-    body: str = ""
+    description: str = ""
+    deadline: str = ""
+    reminder_at: str = ""
 
 # ---------- Статика ----------
 @app.get("/")
@@ -149,15 +148,12 @@ def register(data: AuthIn, response: Response):
     username = (data.username or "").strip()
     if not username or not data.password:
         raise HTTPException(400, "Заполните логин и пароль")
-    if len(username) > 64:
-        raise HTTPException(400, "Слишком длинный логин")
     with get_db() as conn:
         try:
             with conn.cursor() as cur:
                 cur.execute(
                     "INSERT INTO users (username, password_hash, created_at) VALUES (%s,%s,%s) RETURNING id",
-                    (username, hash_password(data.password),
-                     datetime.now(timezone.utc).isoformat()),
+                    (username, hash_password(data.password), datetime.now(timezone.utc).isoformat()),
                 )
                 user_id = cur.fetchone()["id"]
             conn.commit()
@@ -173,9 +169,7 @@ def login(data: AuthIn, response: Response):
     username = (data.username or "").strip()
     with get_db() as conn:
         with conn.cursor() as cur:
-            cur.execute(
-                "SELECT id, password_hash FROM users WHERE username=%s", (username,)
-            )
+            cur.execute("SELECT id, password_hash FROM users WHERE username=%s", (username,))
             row = cur.fetchone()
         if not row:
             raise HTTPException(400, "Аккаунт не существует")
@@ -210,7 +204,7 @@ def list_tasks(user_id: int = Depends(require_user)):
     with get_db() as conn:
         with conn.cursor() as cur:
             cur.execute(
-                "SELECT id, text, priority, created_at FROM tasks WHERE user_id=%s ORDER BY priority ASC, created_at ASC",
+                "SELECT id, text, priority, description, deadline, reminder_at, created_at FROM tasks WHERE user_id=%s ORDER BY priority ASC, created_at ASC",
                 (user_id,),
             )
             rows = cur.fetchall()
@@ -221,13 +215,11 @@ def create_task(data: TaskIn, user_id: int = Depends(require_user)):
     text = (data.text or "").strip()
     if not text:
         raise HTTPException(400, "Текст задачи не может быть пустым")
-    if not (1 <= data.priority <= 6):
-        raise HTTPException(400, "Некорректный приоритет")
     with get_db() as conn:
         with conn.cursor() as cur:
             cur.execute(
-                "INSERT INTO tasks (user_id, text, priority, created_at) VALUES (%s,%s,%s,%s) RETURNING id, text, priority, created_at",
-                (user_id, text, data.priority, datetime.now(timezone.utc).isoformat()),
+                "INSERT INTO tasks (user_id, text, priority, description, deadline, reminder_at, created_at) VALUES (%s,%s,%s,%s,%s,%s,%s) RETURNING *",
+                (user_id, text, data.priority, data.description, data.deadline, data.reminder_at, datetime.now(timezone.utc).isoformat()),
             )
             row = cur.fetchone()
         conn.commit()
@@ -238,16 +230,14 @@ def update_task(task_id: int, data: TaskIn, user_id: int = Depends(require_user)
     text = (data.text or "").strip()
     if not text:
         raise HTTPException(400, "Текст задачи не может быть пустым")
-    if not (1 <= data.priority <= 6):
-        raise HTTPException(400, "Некорректный приоритет")
     with get_db() as conn:
         with conn.cursor() as cur:
             cur.execute("SELECT id FROM tasks WHERE id=%s AND user_id=%s", (task_id, user_id))
             if not cur.fetchone():
                 raise HTTPException(404, "Задача не найдена")
             cur.execute(
-                "UPDATE tasks SET text=%s, priority=%s WHERE id=%s RETURNING id, text, priority, created_at",
-                (text, data.priority, task_id),
+                "UPDATE tasks SET text=%s, priority=%s, description=%s, deadline=%s, reminder_at=%s WHERE id=%s RETURNING *",
+                (text, data.priority, data.description, data.deadline, data.reminder_at, task_id),
             )
             row = cur.fetchone()
         conn.commit()
@@ -260,73 +250,5 @@ def delete_task(task_id: int, user_id: int = Depends(require_user)):
             cur.execute("DELETE FROM tasks WHERE id=%s AND user_id=%s", (task_id, user_id))
             if cur.rowcount == 0:
                 raise HTTPException(404, "Задача не найдена")
-        conn.commit()
-    return {"ok": True}
-
-# ---------- Заметки ----------
-@app.get("/api/notes")
-def list_notes(user_id: int = Depends(require_user)):
-    with get_db() as conn:
-        with conn.cursor() as cur:
-            cur.execute(
-                "SELECT id, title, created_at FROM notes WHERE user_id=%s ORDER BY created_at DESC",
-                (user_id,),
-            )
-            rows = cur.fetchall()
-    return [dict(r) for r in rows]
-
-@app.get("/api/notes/{note_id}")
-def get_note(note_id: int, user_id: int = Depends(require_user)):
-    with get_db() as conn:
-        with conn.cursor() as cur:
-            cur.execute(
-                "SELECT id, title, body, created_at FROM notes WHERE id=%s AND user_id=%s",
-                (note_id, user_id),
-            )
-            row = cur.fetchone()
-    if not row:
-        raise HTTPException(404, "Заметка не найдена")
-    return dict(row)
-
-@app.post("/api/notes")
-def create_note(data: NoteIn, user_id: int = Depends(require_user)):
-    title = (data.title or "").strip()
-    if not title:
-        raise HTTPException(400, "Заголовок не может быть пустым")
-    with get_db() as conn:
-        with conn.cursor() as cur:
-            cur.execute(
-                "INSERT INTO notes (user_id, title, body, created_at) VALUES (%s,%s,%s,%s) RETURNING id, title, created_at",
-                (user_id, title, data.body or "", datetime.now(timezone.utc).isoformat()),
-            )
-            row = cur.fetchone()
-        conn.commit()
-    return dict(row)
-
-@app.put("/api/notes/{note_id}")
-def update_note(note_id: int, data: NoteIn, user_id: int = Depends(require_user)):
-    title = (data.title or "").strip()
-    if not title:
-        raise HTTPException(400, "Заголовок не может быть пустым")
-    with get_db() as conn:
-        with conn.cursor() as cur:
-            cur.execute("SELECT id FROM notes WHERE id=%s AND user_id=%s", (note_id, user_id))
-            if not cur.fetchone():
-                raise HTTPException(404, "Заметка не найдена")
-            cur.execute(
-                "UPDATE notes SET title=%s, body=%s WHERE id=%s RETURNING id, title, created_at",
-                (title, data.body or "", note_id),
-            )
-            row = cur.fetchone()
-        conn.commit()
-    return dict(row)
-
-@app.delete("/api/notes/{note_id}")
-def delete_note(note_id: int, user_id: int = Depends(require_user)):
-    with get_db() as conn:
-        with conn.cursor() as cur:
-            cur.execute("DELETE FROM notes WHERE id=%s AND user_id=%s", (note_id, user_id))
-            if cur.rowcount == 0:
-                raise HTTPException(404, "Заметка не найдена")
         conn.commit()
     return {"ok": True}
