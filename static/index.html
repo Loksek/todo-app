@@ -3,188 +3,116 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Задачник</title>
+<title>Задачник PRO</title>
 <style>
   :root {
-    --bg: #0f1115;
-    --panel: #191c22;
-    --panel-2: #22262e;
-    --text: #e8eaed;
-    --muted: #8b9096;
-    --border: #2f3338;
-    --accent: #4a90e2;
-    --danger: #e57373;
+    --bg: #0f1115; --panel: #191c22; --panel-2: #22262e; --text: #e8eaed;
+    --muted: #8b9096; --border: #2f3338; --accent: #4a90e2; --danger: #e57373;
+    --success: #4caf50;
   }
   * { box-sizing: border-box; }
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    font-size: 15px;
-    margin: 0;
-    min-height: 100vh;
-  }
+  body { background: var(--bg); color: var(--text); font-family: system-ui, sans-serif; font-size: 15px; margin: 0; min-height: 100vh; }
   .hidden { display: none !important; }
-  button {
-    cursor: pointer;
-    border: none;
-    border-radius: 8px;
-    padding: 9px 14px;
-    font-size: 14px;
-    background: var(--accent);
-    color: #fff;
-    font-family: inherit;
-    transition: 0.2s;
-  }
+  
+  button { cursor: pointer; border: none; border-radius: 8px; padding: 9px 14px; font-size: 14px; background: var(--accent); color: #fff; font-family: inherit; transition: 0.2s; }
   button:hover { filter: brightness(1.1); }
-  button.ghost {
-    background: transparent;
-    color: var(--text);
-    border: 1px solid var(--border);
-    padding: 6px 10px;
-  }
+  button.ghost { background: transparent; color: var(--text); border: 1px solid var(--border); padding: 6px 10px; }
   button.ghost:hover { background: var(--panel-2); }
   button.danger { color: var(--danger); }
+  
   input, select, textarea {
-    font-family: inherit;
-    font-size: 14px;
-    color: var(--text);
-    background: var(--panel-2);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 9px 11px;
-    outline: none;
-    width: 100%;
+    font-family: inherit; font-size: 14px; color: var(--text);
+    background: var(--panel-2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 9px 11px; outline: none; width: 100%;
   }
+  input[type="checkbox"] { width: auto; accent-color: var(--success); cursor: pointer; }
   input:focus, select:focus, textarea:focus { border-color: var(--accent); }
-  textarea { resize: vertical; }
 
-  /* --- Auth --- */
-  #auth-view {
-    display: flex; align-items: center; justify-content: center;
-    min-height: 100vh; padding: 20px;
-  }
-  .auth-card {
-    width: 100%; max-width: 380px; background: var(--panel);
-    border: 1px solid var(--border); border-radius: 14px; padding: 24px;
-  }
+  /* Auth */
+  #auth-view { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; }
+  .auth-card { width: 100%; max-width: 380px; background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 24px; }
   .auth-card h1 { margin: 0 0 18px; font-size: 22px; text-align: center; }
-  .tabs {
-    display: flex; gap: 6px; background: var(--panel-2);
-    padding: 5px; border-radius: 10px; margin-bottom: 16px;
-  }
+  .tabs { display: flex; gap: 6px; background: var(--panel-2); padding: 5px; border-radius: 10px; margin-bottom: 16px; }
   .tab { flex: 1; background: transparent; color: var(--muted); padding: 8px; }
   .tab.active { background: var(--accent); color: #fff; }
   .auth-card form { display: flex; flex-direction: column; gap: 10px; }
   .error { color: var(--danger); font-size: 13px; margin-top: 12px; text-align: center; min-height: 18px; }
 
-  /* --- App Layout --- */
-  .topbar {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 14px 24px; border-bottom: 1px solid var(--border);
-    background: var(--panel); position: sticky; top: 0; z-index: 10;
-  }
+  /* Layout */
+  .topbar { display: flex; align-items: center; justify-content: space-between; padding: 14px 24px; border-bottom: 1px solid var(--border); background: var(--panel); position: sticky; top: 0; z-index: 10; }
   .brand { font-weight: 700; font-size: 18px; }
   .user { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); }
-
-  .layout {
-    max-width: 1400px; /* Расширяем контейнер для ПК */
-    margin: 0 auto;
-    padding: 24px;
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-  }
-
-  /* --- Формы создания --- */
-  .forms-container {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 16px;
-  }
-  @media (min-width: 900px) {
-    .forms-container { grid-template-columns: 1fr 1fr; }
-  }
-  .panel {
-    background: var(--panel); border: 1px solid var(--border);
-    border-radius: 14px; padding: 20px;
-  }
-  .panel h2 { margin: 0 0 16px; font-size: 17px; color: var(--text); }
-  .col-form { display: flex; flex-direction: column; gap: 10px; }
-  .row-form { display: flex; gap: 10px; }
-  .row-form > * { flex: 1; }
-
-  /* --- Сетка задач --- */
-  .tasks-section { margin-top: 10px; }
-  .tasks-header {
-    display: flex; justify-content: space-between; align-items: center;
-    margin-bottom: 16px; padding-bottom: 8px; border-bottom: 1px solid var(--border);
-  }
-  .tasks-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-    gap: 16px;
-  }
-
-  /* --- Карточка задачи --- */
-  .task-card {
-    background: var(--panel-2);
-    border-radius: 12px;
-    padding: 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    border-left: 6px solid #555; /* Цвет по умолчанию */
-    transition: background 0.3s, border-color 0.3s;
-    position: relative;
-  }
   
-  /* Приоритеты для обычных задач */
-  .pri-1 { border-left-color: #e53935; }
-  .pri-2 { border-left-color: #e65100; }
-  .pri-3 { border-left-color: #fb8c00; }
-  .pri-4 { border-left-color: #f9a825; }
-  .pri-5 { border-left-color: #fdd835; }
-  .pri-6 { border-left-color: #aed581; }
+  .layout { max-width: 1400px; margin: 0 auto; padding: 24px; display: flex; flex-direction: column; gap: 20px; }
+  
+  /* Progress & Filters */
+  .progress-container { height: 8px; background: var(--panel-2); border-radius: 4px; overflow: hidden; width: 100%; margin-top: 10px; }
+  .progress-bar { height: 100%; background: var(--success); width: 0%; transition: width 0.3s ease; }
+  
+  .controls-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: var(--panel); padding: 15px; border-radius: 12px; border: 1px solid var(--border); }
+  .controls-row input { flex: 1; min-width: 200px; }
+  .tags-filter { display: flex; gap: 5px; flex-wrap: wrap; }
+  .tag-btn { background: var(--panel-2); border: 1px solid var(--border); font-size: 12px; padding: 4px 8px; border-radius: 6px; }
+  .tag-btn.active { background: var(--accent); border-color: var(--accent); }
 
-  /* Классы для временных задач (таймер) */
-  .time-green  { border-color: #4caf50; background: rgba(76, 175, 80, 0.1); }
-  .time-lime   { border-color: #8bc34a; background: rgba(139, 195, 74, 0.1); }
+  /* Forms */
+  .add-btn-container { display: flex; gap: 10px; }
+  .add-btn-container button { flex: 1; padding: 12px; font-weight: bold; }
+  .forms-container { display: grid; grid-template-columns: 1fr; gap: 16px; margin-top: 10px; }
+  @media (min-width: 900px) { .forms-container { grid-template-columns: 1fr 1fr; } }
+  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+  .panel h2 { margin: 0 0 16px; font-size: 17px; }
+  .col-form { display: flex; flex-direction: column; gap: 10px; }
+  .row-form { display: flex; gap: 10px; flex-wrap: wrap; }
+  .row-form > div { flex: 1; min-width: 140px; }
+
+  /* Tasks Grid */
+  .tasks-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+  .task-card { background: var(--panel-2); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px; border-left: 6px solid #555; transition: 0.2s; position: relative; cursor: grab; }
+  .task-card:active { cursor: grabbing; }
+  .task-card.dragging { opacity: 0.5; transform: scale(0.98); }
+  .task-card.done { opacity: 0.5; border-left-color: var(--success); filter: grayscale(80%); }
+  .task-card.pri-1 { border-left-color: #e53935; } .task-card.pri-2 { border-left-color: #e65100; }
+  .task-card.pri-3 { border-left-color: #fb8c00; } .task-card.pri-4 { border-left-color: #f9a825; }
+  .task-card.pri-5 { border-left-color: #fdd835; } .task-card.pri-6 { border-left-color: #aed581; }
+  
+  .time-green { border-color: #4caf50; background: rgba(76, 175, 80, 0.1); }
+  .time-lime { border-color: #8bc34a; background: rgba(139, 195, 74, 0.1); }
   .time-yellow { border-color: #ffeb3b; background: rgba(255, 235, 59, 0.1); }
   .time-orange { border-color: #ff9800; background: rgba(255, 152, 0, 0.15); }
-  .time-red    { border-color: #f44336; background: rgba(244, 67, 54, 0.2); animation: pulse 1s infinite alternate; }
-  
-  @keyframes pulse {
-    from { box-shadow: 0 0 5px rgba(244, 67, 54, 0.3); }
-    to { box-shadow: 0 0 15px rgba(244, 67, 54, 0.6); }
-  }
+  .time-red { border-color: #f44336; background: rgba(244, 67, 54, 0.2); animation: pulse 1s infinite alternate; }
+  @keyframes pulse { from { box-shadow: 0 0 5px rgba(244, 67, 54, 0.3); } to { box-shadow: 0 0 15px rgba(244, 67, 54, 0.6); } }
 
-  .task-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .task-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .task-check-title { display: flex; gap: 10px; align-items: flex-start; }
   .task-title { font-size: 16px; font-weight: 600; word-break: break-word; }
-  .task-desc { font-size: 14px; color: var(--muted); white-space: pre-wrap; word-break: break-word; }
-  .task-meta { font-size: 12px; color: var(--muted); margin-top: auto; }
+  .task-title.done { text-decoration: line-through; color: var(--muted); }
+  .task-desc { font-size: 14px; color: var(--muted); white-space: pre-wrap; }
   
-  .task-actions { display: flex; gap: 6px; margin-top: 10px; }
+  .tags-row { display: flex; flex-wrap: wrap; gap: 4px; }
+  .tag-badge { background: rgba(74, 144, 226, 0.2); color: #90caf9; font-size: 11px; padding: 2px 6px; border-radius: 4px; }
+  
+  .task-meta { font-size: 12px; color: var(--muted); }
+  .timer-display { font-family: monospace; font-size: 16px; font-weight: bold; margin-top: 5px; }
+
+  /* Subtasks */
+  .subtasks-list { margin-top: 10px; padding-left: 0; list-style: none; border-top: 1px solid var(--border); padding-top: 10px; }
+  .subtask-item { display: flex; gap: 8px; align-items: center; font-size: 13px; margin-bottom: 6px; }
+  .subtask-item.done { text-decoration: line-through; color: var(--muted); }
+  .subtask-item button { padding: 0; background: transparent; color: var(--muted); font-size: 16px; }
+  .add-subtask-form { display: flex; gap: 5px; margin-top: 8px; }
+  .add-subtask-form input { padding: 4px 8px; font-size: 13px; }
+  .add-subtask-form button { padding: 4px 8px; font-size: 13px; }
+
+  .task-actions { display: flex; gap: 6px; margin-top: auto; padding-top: 10px; flex-wrap: wrap; }
   .task-actions button { padding: 6px 10px; font-size: 12px; }
 
-  .timer-display {
-    font-family: monospace; font-size: 18px; font-weight: bold; margin-top: 5px;
-  }
+  /* Modal */
+  .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); display: flex; align-items: center; justify-content: center; z-index: 100; padding: 20px; }
+  .modal-content { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; width: 100%; max-width: 500px; padding: 24px; max-height: 90vh; overflow-y: auto; }
 
-  /* Модалка редактирования */
-  .modal-overlay {
-    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-    background: rgba(0,0,0,0.7); display: flex; align-items: center; justify-content: center;
-    z-index: 100; padding: 20px;
-  }
-  .modal-content {
-    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
-    width: 100%; max-width: 500px; padding: 24px; max-height: 90vh; overflow-y: auto;
-  }
-
-  /* Чекбокс */
-  .checkbox-group { display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; }
-  .checkbox-group input { width: auto; cursor: pointer; }
+  /* Public View */
+  #public-view { padding: 20px; max-width: 600px; margin: 0 auto; }
 </style>
 </head>
 <body>
@@ -192,7 +120,7 @@
 <!-- Экран входа -->
 <section id="auth-view">
   <div class="auth-card">
-    <h1>Задачник</h1>
+    <h1>Задачник PRO</h1>
     <div class="tabs">
       <button id="tab-login" class="tab active" type="button">Вход</button>
       <button id="tab-register" class="tab" type="button">Регистрация</button>
@@ -211,113 +139,139 @@
   </div>
 </section>
 
+<!-- Публичный просмотр (Совместный доступ) -->
+<section id="public-view" class="hidden">
+  <h2 style="text-align:center;">Общая задача</h2>
+  <div id="public-task-container"></div>
+</section>
+
 <!-- Основной экран -->
 <section id="app-view" class="hidden">
   <header class="topbar">
-    <div class="brand">Задачник</div>
+    <div class="brand">Задачник PRO</div>
     <div class="user">
-      <button id="notify-btn" class="ghost hidden">Включить уведомления</button>
       <span id="username-label"></span>
       <button id="logout-btn" class="ghost" type="button">Выйти</button>
     </div>
   </header>
 
   <main class="layout">
-    <!-- Формы создания -->
-    <div class="forms-container">
+    <!-- Прогресс и фильтры -->
+    <div>
+      <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--muted);">
+        <span>Выполнено задач</span>
+        <span id="progress-text">0 / 0</span>
+      </div>
+      <div class="progress-container"><div id="progress-bar" class="progress-bar"></div></div>
+    </div>
+
+    <div class="controls-row">
+      <input type="text" id="search-input" placeholder="🔍 Поиск по задачам...">
+      <div id="tags-filter" class="tags-filter"></div>
+    </div>
+
+    <!-- Кнопки добавления -->
+    <div class="add-btn-container">
+      <button id="toggle-forms-btn" class="ghost" style="background:var(--panel);">+ Добавить задачу</button>
+    </div>
+
+    <!-- Формы -->
+    <div id="forms-container" class="forms-container hidden">
       <!-- Обычная задача -->
       <section class="panel">
-        <h2>Новая обычная задача</h2>
+        <h2>Обычная задача</h2>
         <form id="task-form" class="col-form">
           <input id="t-text" placeholder="Что нужно сделать?" required>
-          <select id="t-priority">
-            <option value="1">1 — Самый высокий</option>
-            <option value="2">2 — Высокий</option>
-            <option value="3">3 — Выше среднего</option>
-            <option value="4">4 — Средний</option>
-            <option value="5">5 — Низкий</option>
-            <option value="6" selected>6 — Самый низкий</option>
-          </select>
-          <textarea id="t-desc" placeholder="Заметка к задаче (необязательно)" rows="2"></textarea>
-          <button type="submit">Добавить задачу</button>
+          <div class="row-form">
+            <div>
+              <label style="font-size:12px;color:var(--muted)">Приоритет</label>
+              <select id="t-priority">
+                <option value="1">1 — Самый высокий</option>
+                <option value="2">2 — Высокий</option>
+                <option value="3">3 — Выше среднего</option>
+                <option value="4">4 — Средний</option>
+                <option value="5">5 — Низкий</option>
+                <option value="6" selected>6 — Самый низкий</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:12px;color:var(--muted)">Теги (через запятую)</label>
+              <input id="t-tags" placeholder="работа, дом">
+            </div>
+          </div>
+          <textarea id="t-desc" placeholder="Описание" rows="2"></textarea>
+          <button type="submit">Добавить</button>
         </form>
       </section>
 
       <!-- Временная задача -->
       <section class="panel">
-        <h2>Новая временная задача</h2>
+        <h2>Временная задача</h2>
         <form id="temp-task-form" class="col-form">
           <input id="tt-text" placeholder="Что нужно сделать к дедлайну?" required>
           <div class="row-form">
             <div>
-              <label style="font-size:12px;color:var(--muted)">Дедлайн (до какого времени)</label>
+              <label style="font-size:12px;color:var(--muted)">Дедлайн</label>
               <input type="datetime-local" id="tt-deadline" required>
             </div>
             <div>
-              <label style="font-size:12px;color:var(--muted)">Напоминание (когда)</label>
+              <label style="font-size:12px;color:var(--muted)">Напоминание</label>
               <input type="datetime-local" id="tt-reminder">
             </div>
           </div>
-          <textarea id="tt-desc" placeholder="Заметка к задаче (необязательно)" rows="2"></textarea>
-          <button type="submit" style="background:#f57c00;">Добавить временную</button>
+          <div class="row-form">
+            <div>
+              <label style="font-size:12px;color:var(--muted)">Повтор</label>
+              <select id="tt-recurrence">
+                <option value="none">Без повтора</option>
+                <option value="daily">Ежедневно</option>
+                <option value="weekly">Еженедельно</option>
+                <option value="monthly">Ежемесячно</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:12px;color:var(--muted)">Теги</label>
+              <input id="tt-tags" placeholder="срочно">
+            </div>
+          </div>
+          <textarea id="tt-desc" placeholder="Описание" rows="2"></textarea>
+          <button type="submit" style="background:#f57c00;">Добавить</button>
         </form>
       </section>
     </div>
 
-    <!-- Временные задачи -->
+    <!-- Список задач -->
     <section class="tasks-section">
-      <div class="tasks-header">
-        <h2>Временные задачи</h2>
-      </div>
-      <div id="temp-task-list" class="tasks-grid"></div>
-    </section>
-
-    <!-- Обычные задачи -->
-    <section class="tasks-section">
-      <div class="tasks-header">
-        <h2>Обычные задачи</h2>
-      </div>
-      <div id="regular-task-list" class="tasks-grid"></div>
+      <div id="task-list" class="tasks-grid"></div>
     </section>
   </main>
 </section>
 
-<!-- Модальное окно редактирования -->
+<!-- Модальное окно -->
 <div id="edit-modal" class="modal-overlay hidden">
   <div class="modal-content">
-    <h2>Редактировать задачу</h2>
+    <h2>Редактировать</h2>
     <form id="edit-form" class="col-form">
       <input type="hidden" id="e-id">
-      <input type="hidden" id="e-type"> <!-- regular или temp -->
       <input id="e-text" placeholder="Текст" required>
-      
-      <div id="e-priority-group">
-        <select id="e-priority">
-          <option value="1">1 — Самый высокий</option>
-          <option value="2">2 — Высокий</option>
-          <option value="3">3 — Выше среднего</option>
-          <option value="4">4 — Средний</option>
-          <option value="5">5 — Низкий</option>
-          <option value="6">6 — Самый низкий</option>
-        </select>
-      </div>
-
-      <div id="e-time-group" class="row-form hidden">
+      <div class="row-form">
         <div>
-          <label style="font-size:12px;color:var(--muted)">Дедлайн</label>
-          <input type="datetime-local" id="e-deadline">
+          <label style="font-size:12px;color:var(--muted)">Приоритет</label>
+          <select id="e-priority"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select>
         </div>
         <div>
-          <label style="font-size:12px;color:var(--muted)">Напоминание</label>
-          <input type="datetime-local" id="e-reminder">
+          <label style="font-size:12px;color:var(--muted)">Теги</label>
+          <input id="e-tags">
         </div>
       </div>
-
-      <textarea id="e-desc" placeholder="Заметка" rows="3"></textarea>
-      
+      <div class="row-form">
+        <div><label style="font-size:12px;color:var(--muted)">Дедлайн</label><input type="datetime-local" id="e-deadline"></div>
+        <div><label style="font-size:12px;color:var(--muted)">Повтор</label><select id="e-recurrence"><option value="none">Нет</option><option value="daily">Ежедневно</option><option value="weekly">Еженедельно</option><option value="monthly">Ежемесячно</option></select></div>
+      </div>
+      <textarea id="e-desc" placeholder="Описание" rows="3"></textarea>
       <div style="display:flex; gap:10px; margin-top:10px;">
         <button type="submit" style="flex:1;">Сохранить</button>
-        <button type="button" class="ghost" onclick="closeEditModal()" style="flex:1;">Отмена</button>
+        <button type="button" class="ghost" onclick="document.getElementById('edit-modal').classList.add('hidden')" style="flex:1;">Отмена</button>
       </div>
     </form>
   </div>
@@ -325,346 +279,365 @@
 
 <script>
 const $ = (s) => document.querySelector(s);
-const state = {
-  user: null,
-  tasks: [],
-  notificationsEnabled: false,
-  notifiedTasks: new Set() // Чтобы не спамить уведомлениями
-};
+const state = { user: null, tasks: [], search: "", activeTag: null, showForms: false };
 
-function escapeHtml(s) {
-  return String(s).replace(/[&<>"']/g, c => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-  }[c]));
-}
-
+function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 async function api(path, opts = {}) {
-  const res = await fetch(path, {
-    credentials: "same-origin",
-    headers: { "Content-Type": "application/json", ...(opts.headers || {}) },
-    ...opts,
-  });
-  let data = null;
-  try { data = await res.json(); } catch {}
+  const res = await fetch(path, { credentials: "same-origin", headers: { "Content-Type": "application/json", ...(opts.headers || {}) }, ...opts });
+  let data = null; try { data = await res.json(); } catch {}
   if (!res.ok) throw new Error((data && data.detail) || "Ошибка сети");
   return data;
 }
-
-function fmtDate(iso) {
-  if (!iso) return "";
-  try {
-    return new Date(iso).toLocaleString("ru-RU", {
-      day: "2-digit", month: "2-digit", year: "numeric",
-      hour: "2-digit", minute: "2-digit"
-    });
-  } catch { return iso; }
-}
+function fmtDate(iso) { if (!iso) return ""; try { return new Date(iso).toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }); } catch { return iso; } }
 
 /* ---------------- AUTH ---------------- */
-function switchTab(which) {
-  const isLogin = which === "login";
-  $("#tab-login").classList.toggle("active", isLogin);
-  $("#tab-register").classList.toggle("active", !isLogin);
-  $("#login-form").classList.toggle("hidden", !isLogin);
-  $("#register-form").classList.toggle("hidden", isLogin);
-  $("#auth-error").textContent = "";
+$("#tab-login").onclick = () => { $("#tab-login").classList.add("active"); $("#tab-register").classList.remove("active"); $("#login-form").classList.remove("hidden"); $("#register-form").classList.add("hidden"); };
+$("#tab-register").onclick = () => { $("#tab-register").classList.add("active"); $("#tab-login").classList.remove("active"); $("#register-form").classList.remove("hidden"); $("#login-form").classList.add("hidden"); };
+
+async function handleAuth(url, form) {
+  const fd = new FormData(form);
+  try {
+    await api(url, { method: "POST", body: JSON.stringify({ username: fd.get("username"), password: fd.get("password") }) });
+    await enterApp();
+  } catch (err) { $("#auth-error").textContent = err.message; }
 }
-$("#tab-login").onclick = () => switchTab("login");
-$("#tab-register").onclick = () => switchTab("register");
-
-$("#login-form").onsubmit = async (e) => {
-  e.preventDefault();
-  const fd = new FormData(e.target);
-  try {
-    await api("/api/login", {
-      method: "POST",
-      body: JSON.stringify({ username: fd.get("username"), password: fd.get("password") }),
-    });
-    await enterApp();
-  } catch (err) { $("#auth-error").textContent = err.message; }
-};
-
-$("#register-form").onsubmit = async (e) => {
-  e.preventDefault();
-  const fd = new FormData(e.target);
-  try {
-    await api("/api/register", {
-      method: "POST",
-      body: JSON.stringify({ username: fd.get("username"), password: fd.get("password") }),
-    });
-    await enterApp();
-  } catch (err) { $("#auth-error").textContent = err.message; }
-};
-
-$("#logout-btn").onclick = async () => {
-  try { await api("/api/logout", { method: "POST" }); } catch {}
-  state.user = null; state.tasks = [];
-  $("#app-view").classList.add("hidden");
-  $("#auth-view").classList.remove("hidden");
-};
+$("#login-form").onsubmit = (e) => { e.preventDefault(); handleAuth("/api/login", e.target); };
+$("#register-form").onsubmit = (e) => { e.preventDefault(); handleAuth("/api/register", e.target); };
+$("#logout-btn").onclick = async () => { await api("/api/logout", { method: "POST" }); location.reload(); };
 
 async function enterApp() {
-  const me = await api("/api/me");
-  state.user = me;
-  $("#username-label").textContent = me.username;
-  $("#auth-view").classList.add("hidden");
-  $("#app-view").classList.remove("hidden");
+  state.user = await api("/api/me");
+  $("#username-label").textContent = state.user.username;
+  $("#auth-view").classList.add("hidden"); $("#app-view").classList.remove("hidden");
   await loadTasks();
 }
 
-/* ---------------- УВЕДОМЛЕНИЯ ---------------- */
-$("#notify-btn").onclick = async () => {
-  if (!("Notification" in window)) {
-    alert("Ваш браузер не поддерживает уведомления");
-    return;
-  }
-  const perm = await Notification.requestPermission();
-  if (perm === "granted") {
-    state.notificationsEnabled = true;
-    $("#notify-btn").classList.add("hidden");
-    new Notification("Уведомления включены!", { body: "Теперь вы не пропустите дедлайн." });
-  }
-};
-
-// Проверка разрешений при загрузке
-if ("Notification" in window) {
-  if (Notification.permission === "granted") {
-    state.notificationsEnabled = true;
-  } else if (Notification.permission !== "denied") {
-    $("#notify-btn").classList.remove("hidden");
-  }
-}
-
-/* ---------------- ЗАДАЧИ ---------------- */
+/* ---------------- ЛОГИКА ЗАДАЧ ---------------- */
 async function loadTasks() {
   state.tasks = await api("/api/tasks");
-  renderTasks();
+  renderUI();
 }
 
-function getTimeColorClass(percentRemaining) {
-  // 100-80 зеленый, 80-60 лайм, 60-40 желтый, 40-20 оранжевый, <20 красный
-  if (percentRemaining > 80) return "time-green";
-  if (percentRemaining > 60) return "time-lime";
-  if (percentRemaining > 40) return "time-yellow";
-  if (percentRemaining > 20) return "time-orange";
+function renderUI() {
+  renderProgress();
+  renderTagsFilter();
+  renderTaskList();
+}
+
+function renderProgress() {
+  const total = state.tasks.length;
+  const done = state.tasks.filter(t => t.is_done).length;
+  $("#progress-text").textContent = `${done} / ${total}`;
+  $("#progress-bar").style.width = total === 0 ? "0%" : `${(done / total) * 100}%`;
+}
+
+function renderTagsFilter() {
+  const allTags = new Set();
+  state.tasks.forEach(t => { if (t.tags) t.tags.split(',').forEach(tag => allTags.add(tag.trim())); });
+  
+  const container = $("#tags-filter");
+  container.innerHTML = "";
+  if (allTags.size === 0) return;
+
+  allTags.forEach(tag => {
+    const btn = document.createElement("button");
+    btn.className = `tag-btn ${state.activeTag === tag ? 'active' : ''}`;
+    btn.textContent = tag;
+    btn.onclick = () => { state.activeTag = state.activeTag === tag ? null : tag; renderUI(); };
+    container.appendChild(btn);
+  });
+}
+
+function getTimeColorClass(percent) {
+  if (percent > 80) return "time-green"; if (percent > 60) return "time-lime";
+  if (percent > 40) return "time-yellow"; if (percent > 20) return "time-orange";
   return "time-red";
 }
-
 function formatRemaining(ms) {
   if (ms <= 0) return "Время вышло!";
   const s = Math.floor(ms / 1000);
-  const d = Math.floor(s / 86400);
-  const h = Math.floor((s % 86400) / 3600);
-  const m = Math.floor((s % 3600) / 60);
-  const sec = s % 60;
-  let parts = [];
-  if (d > 0) parts.push(`${d}д`);
-  if (h > 0) parts.push(`${h}ч`);
-  parts.push(`${m}м`);
-  parts.push(`${sec}с`);
-  return parts.join(" ");
+  return `${Math.floor(s/86400)}д ${Math.floor((s%86400)/3600)}ч ${Math.floor((s%3600)/60)}м`;
 }
 
-function renderTasks() {
-  const regularList = $("#regular-task-list");
-  const tempList = $("#temp-task-list");
-  regularList.innerHTML = "";
-  tempList.innerHTML = "";
+function renderTaskList() {
+  const list = $("#task-list");
+  list.innerHTML = "";
+  
+  let filtered = state.tasks;
+  if (state.search) filtered = filtered.filter(t => t.text.toLowerCase().includes(state.search.toLowerCase()));
+  if (state.activeTag) filtered = filtered.filter(t => t.tags && t.tags.includes(state.activeTag));
 
-  const now = new Date().getTime();
+  if (filtered.length === 0) { list.innerHTML = "<div class='empty'>Ничего не найдено</div>"; return; }
 
-  // Сортировка: сначала обычные по приоритету, потом временные по дедлайну
-  const regular = state.tasks.filter(t => !t.deadline);
-  const temp = state.tasks.filter(t => t.deadline).sort((a, b) => new Date(a.deadline) - new Date(b.deadline));
+  filtered.forEach(t => list.appendChild(createTaskCard(t)));
+}
 
-  if (regular.length === 0) regularList.innerHTML = "<div class='empty'>Нет обычных задач</div>";
-  if (temp.length === 0) tempList.innerHTML = "<div class='empty'>Нет временных задач</div>";
-
-  // Рендер обычных
-  regular.forEach(t => regularList.appendChild(createTaskCard(t, false)));
-
-  // Рендер временных
-  temp.forEach(t => {
-    const card = createTaskCard(t, true);
+function createTaskCard(t) {
+  const card = document.createElement("div");
+  card.className = `task-card pri-${t.priority} ${t.is_done ? 'done' : ''}`;
+  card.draggable = true;
+  card.dataset.id = t.id;
+  
+  // Drag & Drop логика
+  card.ondragstart = (e) => { e.dataTransfer.setData("text/plain", t.id); card.classList.add("dragging"); };
+  card.ondragend = () => card.classList.remove("dragging");
+  card.ondragover = (e) => e.preventDefault();
+  card.ondrop = async (e) => {
+    e.preventDefault();
+    const draggedId = Number(e.dataTransfer.getData("text/plain"));
+    if (draggedId === t.id) return;
     
-    // Логика таймера
+    // Меняем порядок в локальном массиве и отправляем на сервер
+    const draggedIndex = state.tasks.findIndex(x => x.id === draggedId);
+    const targetIndex = state.tasks.findIndex(x => x.id === t.id);
+    if (draggedIndex === -1 || targetIndex === -1) return;
+
+    const [dragged] = state.tasks.splice(draggedIndex, 1);
+    state.tasks.splice(targetIndex, 0, dragged);
+    
+    // Обновляем sort_order (присваиваем индексы)
+    const orders = state.tasks.map((task, i) => ({ id: task.id, sort_order: i }));
+    await api("/api/tasks/reorder", { method: "POST", body: JSON.stringify(orders) });
+    renderTaskList();
+  };
+
+  let metaHtml = `<div class="task-meta">Создано: ${fmtDate(t.created_at)}</div>`;
+  if (t.deadline) metaHtml += `<div class="task-meta" style="color:var(--danger)">Дедлайн: ${fmtDate(t.deadline)}</div>`;
+  if (t.recurrence && t.recurrence !== 'none') metaHtml += `<div class="task-meta">🔄 Повтор: ${t.recurrence}</div>`;
+
+  let tagsHtml = "";
+  if (t.tags) {
+    const tagsArr = t.tags.split(',').map(x=>x.trim()).filter(Boolean);
+    tagsHtml = `<div class="tags-row">${tagsArr.map(tag => `<span class="tag-badge">${escapeHtml(tag)}</span>`).join('')}</div>`;
+  }
+
+  let subtasksHtml = "";
+  if (t.subtasks && t.subtasks.length > 0) {
+    subtasksHtml = `<ul class="subtasks-list">
+      ${t.subtasks.map(s => `
+        <li class="subtask-item ${s.is_done ? 'done' : ''}">
+          <input type="checkbox" ${s.is_done ? 'checked' : ''} onchange="toggleSubtask(${t.id}, ${s.id}, this.checked)">
+          <span style="flex:1">${escapeHtml(s.text)}</span>
+          <button onclick="deleteSubtask(${t.id}, ${s.id})">✕</button>
+        </li>
+      `).join('')}
+    </ul>`;
+  }
+
+  card.innerHTML = `
+    <div class="task-header">
+      <div class="task-check-title">
+        <input type="checkbox" ${t.is_done ? 'checked' : ''} onchange="toggleTaskDone(${t.id}, this.checked)">
+        <div class="task-title ${t.is_done ? 'done' : ''}">${escapeHtml(t.text)}</div>
+      </div>
+      <div style="font-size:18px; font-weight:bold; opacity:0.5;">${t.priority}</div>
+    </div>
+    ${tagsHtml}
+    ${t.description ? `<div class="task-desc">${escapeHtml(t.description)}</div>` : ""}
+    ${subtasksHtml}
+    <form class="add-subtask-form" onsubmit="addSubtask(event, ${t.id})">
+      <input placeholder="+ Добавить подзадачу" required>
+      <button type="submit">ОК</button>
+    </form>
+    <div style="flex:1"></div>
+    ${metaHtml}
+    <div class="task-actions">
+      <button class="edit ghost" onclick="openEdit(${t.id})">✎</button>
+      <button class="del ghost danger" onclick="deleteTask(${t.id})">✕ Удалить</button>
+      <button class="share ghost" onclick="shareTask(${t.id})">🔗 Поделиться</button>
+    </div>
+  `;
+
+  // Логика таймера для временных
+  if (t.deadline && !t.is_done) {
     const deadline = new Date(t.deadline).getTime();
     const createdAt = new Date(t.created_at).getTime();
-    const totalDuration = deadline - createdAt;
-    const remaining = deadline - now;
-    const percent = Math.max(0, (remaining / totalDuration) * 100);
+    const remaining = deadline - Date.now();
+    const percent = Math.max(0, (remaining / (deadline - createdAt)) * 100);
     
-    const colorClass = getTimeColorClass(percent);
-    card.classList.add(colorClass);
+    card.classList.add(getTimeColorClass(percent));
     
     const timerDiv = document.createElement("div");
     timerDiv.className = "timer-display";
     timerDiv.dataset.deadline = deadline;
     timerDiv.dataset.created = createdAt;
     timerDiv.textContent = formatRemaining(remaining);
-    card.querySelector(".task-top").appendChild(timerDiv);
-
-    // Логика напоминания
-    if (t.reminder_at && state.notificationsEnabled && !state.notifiedTasks.has(t.id)) {
-      const remindTime = new Date(t.reminder_at).getTime();
-      if (now >= remindTime) {
-        new Notification("Напоминание о задаче", { body: t.text });
-        state.notifiedTasks.add(t.id);
-      }
-    }
-
-    tempList.appendChild(card);
-  });
-}
-
-function createTaskCard(t, isTemp) {
-  const card = document.createElement("div");
-  card.className = "task-card";
-  if (!isTemp) card.classList.add(`pri-${t.priority}`);
-
-  let metaHtml = `<div class="task-meta">Создано: ${fmtDate(t.created_at)}</div>`;
-  if (isTemp) {
-    metaHtml += `<div class="task-meta" style="color:var(--danger)">Дедлайн: ${fmtDate(t.deadline)}</div>`;
-    if (t.reminder_at) metaHtml += `<div class="task-meta">Напоминание: ${fmtDate(t.reminder_at)}</div>`;
+    card.querySelector(".task-header").appendChild(timerDiv);
   }
 
-  card.innerHTML = `
-    <div class="task-top">
-      <div class="task-title">${escapeHtml(t.text)}</div>
-    </div>
-    ${t.description ? `<div class="task-desc">${escapeHtml(t.description)}</div>` : ""}
-    <div style="flex:1"></div>
-    ${metaHtml}
-    <div class="task-actions">
-      <button class="edit ghost" onclick="openEditModal(${t.id})">✎ Редактировать</button>
-      <button class="del ghost danger" onclick="deleteTask(${t.id})">✕ Удалить</button>
-    </div>
-  `;
   return card;
 }
 
-async function deleteTask(id) {
+/* ---------------- ДЕЙСТВИЯ ---------------- */
+window.toggleTaskDone = async (id, isDone) => {
+  const t = state.tasks.find(x => x.id === id);
+  if (!t) return;
+  const payload = { ...t, is_done: isDone };
+  await api(`/api/tasks/${id}`, { method: "PUT", body: JSON.stringify(payload) });
+  await loadTasks();
+};
+
+window.addSubtask = async (e, taskId) => {
+  e.preventDefault();
+  const input = e.target.querySelector("input");
+  if (!input.value.trim()) return;
+  await api(`/api/tasks/${taskId}/subtasks`, { method: "POST", body: JSON.stringify({ text: input.value }) });
+  input.value = "";
+  await loadTasks();
+};
+
+window.toggleSubtask = async (taskId, subId, isDone) => {
+  const t = state.tasks.find(x => x.id === taskId);
+  const sub = t.subtasks.find(s => s.id === subId);
+  await api(`/api/subtasks/${subId}`, { method: "PUT", body: JSON.stringify({ text: sub.text, is_done: isDone }) });
+  await loadTasks();
+};
+
+window.deleteSubtask = async (taskId, subId) => {
+  await api(`/api/subtasks/${subId}`, { method: "DELETE" });
+  await loadTasks();
+};
+
+window.deleteTask = async (id) => {
   if (!confirm("Удалить задачу?")) return;
   await api(`/api/tasks/${id}`, { method: "DELETE" });
   await loadTasks();
-}
+};
 
-/* ---------------- ФОРМЫ СОЗДАНИЯ ---------------- */
+window.shareTask = async (id) => {
+  const res = await api(`/api/tasks/${id}/share`, { method: "POST" });
+  if (res.share_token) {
+    const url = `${window.location.origin}/?share=${res.share_token}`;
+    prompt("Скопируйте ссылку для друга:", url);
+  }
+};
+
+/* ---------------- ФОРМЫ ---------------- */
+$("#toggle-forms-btn").onclick = () => {
+  state.showForms = !state.showForms;
+  $("#forms-container").classList.toggle("hidden", !state.showForms);
+};
+
+$("#search-input").oninput = (e) => { state.search = e.target.value; renderTaskList(); };
+
 $("#task-form").onsubmit = async (e) => {
   e.preventDefault();
-  const text = $("#t-text").value.trim();
-  const priority = Number($("#t-priority").value);
-  const description = $("#t-desc").value;
-  if (!text) return;
-  await api("/api/tasks", {
-    method: "POST",
-    body: JSON.stringify({ text, priority, description, deadline: "", reminder_at: "" }),
-  });
-  $("#t-text").value = ""; $("#t-desc").value = "";
+  await api("/api/tasks", { method: "POST", body: JSON.stringify({
+    text: $("#t-text").value, priority: Number($("#t-priority").value), tags: $("#t-tags").value, description: $("#t-desc").value
+  })});
+  $("#t-text").value = ""; $("#t-desc").value = ""; $("#t-tags").value = "";
   await loadTasks();
 };
 
 $("#temp-task-form").onsubmit = async (e) => {
   e.preventDefault();
-  const text = $("#tt-text").value.trim();
-  const description = $("#tt-desc").value;
-  const deadline = $("#tt-deadline").value;
-  const reminder_at = $("#tt-reminder").value;
-  
-  if (!text || !deadline) return;
-  
-  await api("/api/tasks", {
-    method: "POST",
-    // Временным задачам даем приоритет 1, чтобы они не конфликтовали
-    body: JSON.stringify({ text, priority: 1, description, deadline, reminder_at }),
-  });
-  $("#tt-text").value = ""; $("#tt-desc").value = ""; 
-  $("#tt-deadline").value = ""; $("#tt-reminder").value = "";
+  await api("/api/tasks", { method: "POST", body: JSON.stringify({
+    text: $("#tt-text").value, priority: 1, deadline: $("#tt-deadline").value,
+    reminder_at: $("#tt-reminder").value, recurrence: $("#tt-recurrence").value,
+    tags: $("#tt-tags").value, description: $("#tt-desc").value
+  })});
+  $("#tt-text").value = ""; $("#tt-deadline").value = ""; $("#tt-reminder").value = ""; $("#tt-tags").value = ""; $("#tt-desc").value = "";
   await loadTasks();
 };
 
 /* ---------------- РЕДАКТИРОВАНИЕ ---------------- */
-window.openEditModal = (id) => {
+window.openEdit = (id) => {
   const t = state.tasks.find(x => x.id === id);
   if (!t) return;
-
-  const isTemp = !!t.deadline;
-
-  $("#e-id").value = t.id;
-  $("#e-type").value = isTemp ? "temp" : "regular";
-  $("#e-text").value = t.text;
-  $("#e-desc").value = t.description || "";
-  
-  if (isTemp) {
-    $("#e-priority-group").classList.add("hidden");
-    $("#e-time-group").classList.remove("hidden");
-    $("#e-deadline").value = t.deadline ? t.deadline.slice(0, 16) : "";
-    $("#e-reminder").value = t.reminder_at ? t.reminder_at.slice(0, 16) : "";
-  } else {
-    $("#e-priority-group").classList.remove("hidden");
-    $("#e-time-group").classList.add("hidden");
-    $("#e-priority").value = t.priority;
-  }
-
+  $("#e-id").value = t.id; $("#e-text").value = t.text; $("#e-priority").value = t.priority;
+  $("#e-tags").value = t.tags || ""; $("#e-desc").value = t.description || "";
+  $("#e-deadline").value = t.deadline ? t.deadline.slice(0, 16) : "";
+  $("#e-recurrence").value = t.recurrence || "none";
   $("#edit-modal").classList.remove("hidden");
-};
-
-window.closeEditModal = () => {
-  $("#edit-modal").classList.add("hidden");
 };
 
 $("#edit-form").onsubmit = async (e) => {
   e.preventDefault();
-  const id = Number($("#e-id").value);
-  const type = $("#e-type").value;
-  
-  const text = $("#e-text").value.trim();
-  const description = $("#e-desc").value;
-  
-  let priority = 1;
-  let deadline = "";
-  let reminder_at = "";
-
-  if (type === "regular") {
-    priority = Number($("#e-priority").value);
-  } else {
-    deadline = $("#e-deadline").value;
-    reminder_at = $("#e-reminder").value;
-  }
-
-  await api(`/api/tasks/${id}`, {
-    method: "PUT",
-    body: JSON.stringify({ text, priority, description, deadline, reminder_at }),
-  });
-  
-  closeEditModal();
+  await api(`/api/tasks/${$("#e-id").value}`, { method: "PUT", body: JSON.stringify({
+    text: $("#e-text").value, priority: Number($("#e-priority").value),
+    tags: $("#e-tags").value, description: $("#e-desc").value,
+    deadline: $("#e-deadline").value, recurrence: $("#e-recurrence").value
+  })});
+  $("#edit-modal").classList.add("hidden");
   await loadTasks();
 };
 
-/* ---------------- ЖИВОЙ ТАЙМЕР ---------------- */
+/* ---------------- ОБЩИЙ ДОСТУП (PUBLIC VIEW) ---------------- */
+async function initPublicView(token) {
+  $("#auth-view").classList.add("hidden"); $("#app-view").classList.add("hidden");
+  $("#public-view").classList.remove("hidden");
+  
+  try {
+    const t = await api(`/api/public/tasks/${token}`);
+    const container = $("#public-task-container");
+    
+    let subtasksHtml = "";
+    if (t.subtasks && t.subtasks.length > 0) {
+      subtasksHtml = `<ul class="subtasks-list">
+        ${t.subtasks.map(s => `
+          <li class="subtask-item ${s.is_done ? 'done' : ''}">
+            <input type="checkbox" ${s.is_done ? 'checked' : ''} onchange="publicToggleSubtask('${token}', ${s.id}, this.checked, '${escapeHtml(s.text)}')">
+            <span style="flex:1">${escapeHtml(s.text)}</span>
+          </li>
+        `).join('')}
+      </ul>`;
+    }
+
+    container.innerHTML = `
+      <div class="task-card" style="margin-top:20px; cursor:default;">
+        <div class="task-header">
+          <div class="task-check-title">
+            <div class="task-title ${t.is_done ? 'done' : ''}">${escapeHtml(t.text)}</div>
+          </div>
+        </div>
+        ${t.description ? `<div class="task-desc">${escapeHtml(t.description)}</div>` : ""}
+        ${subtasksHtml}
+        <form class="add-subtask-form" onsubmit="publicAddSubtask(event, '${token}')">
+          <input placeholder="+ Добавить в список" required>
+          <button type="submit">ОК</button>
+        </form>
+      </div>
+      <p style="text-align:center; color:var(--muted); font-size:12px; margin-top:20px;">Это общая задача. Вы можете добавлять пункты и отмечать их.</p>
+    `;
+  } catch (err) {
+    $("#public-task-container").innerHTML = `<div class='error'>Ошибка: Задача не найдена или ссылка устарела.</div>`;
+  }
+}
+
+window.publicAddSubtask = async (e, token) => {
+  e.preventDefault();
+  const input = e.target.querySelector("input");
+  await api(`/api/public/tasks/${token}/subtasks`, { method: "POST", body: JSON.stringify({ text: input.value }) });
+  initPublicView(token);
+};
+
+window.publicToggleSubtask = async (token, subId, isDone, text) => {
+  await api(`/api/public/tasks/${token}/subtasks/${subId}`, { method: "PUT", body: JSON.stringify({ text, is_done: isDone }) });
+  initPublicView(token);
+};
+
+/* ---------------- ЖИВЫЕ ТАЙМЕРЫ ---------------- */
 setInterval(() => {
-  const now = new Date().getTime();
   document.querySelectorAll(".timer-display").forEach(el => {
     const deadline = Number(el.dataset.deadline);
-    const createdAt = Number(el.dataset.created);
-    const remaining = deadline - now;
+    const remaining = deadline - Date.now();
     el.textContent = formatRemaining(remaining);
-    
-    // Обновляем цвет карточки
-    const totalDuration = deadline - createdAt;
-    const percent = Math.max(0, (remaining / totalDuration) * 100);
+    const percent = Math.max(0, (remaining / (deadline - Number(el.dataset.created))) * 100);
     const card = el.closest(".task-card");
-    
-    // Удаляем старые классы цвета
     card.classList.remove("time-green", "time-lime", "time-yellow", "time-orange", "time-red");
-    // Добавляем новый
     card.classList.add(getTimeColorClass(percent));
   });
 }, 1000);
 
 /* ---------------- INIT ---------------- */
 (async () => {
-  try { await enterApp(); } catch { }
+  const urlParams = new URLSearchParams(window.location.search);
+  const shareToken = urlParams.get('share');
+  if (shareToken) {
+    initPublicView(shareToken);
+  } else {
+    try { await enterApp(); } catch { }
+  }
 })();
 </script>
 </body>
